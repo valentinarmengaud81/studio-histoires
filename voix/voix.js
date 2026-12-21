@@ -8,6 +8,8 @@ const HF = 'https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/';
 export const VOIX = {
   tom:   { nom: 'Tom (homme)',    url: HF + 'tom/medium/fr_FR-tom-medium.onnx',     taille: 63153773 },
   siwis: { nom: 'Siwis (femme)',  url: HF + 'siwis/medium/fr_FR-siwis-medium.onnx', taille: 63149190 },
+  // Modèle à deux locuteurs : jessica (sid 0) et pierre (sid 1).
+  upmc:  { nom: 'Jessica et Pierre', url: HF + 'upmc/medium/fr_FR-upmc-medium.onnx', taille: 76682529 },
 };
 // Pour les tests : permet de remplacer l'adresse des modèles.
 export function setModelUrl(v, url) { if (VOIX[v]) VOIX[v].url = url; }
@@ -115,7 +117,7 @@ async function phonemes(texte, langue) {
 }
 
 // Renvoie { samples: Float32Array, sampleRate }
-export async function parler(texte, { voix = 'tom', vitesse = 1 } = {}) {
+export async function parler(texte, { voix = 'tom', vitesse = 1, sid = 0 } = {}) {
   if (!VOIX[voix]) voix = 'tom';
   await charger(voix);
   const { cfg, session } = prets[voix];
@@ -128,6 +130,7 @@ export async function parler(texte, { voix = 'tom', vitesse = 1 } = {}) {
     input_lengths: new ort.Tensor('int64', BigInt64Array.from([BigInt(ids.length)]), [1]),
     scales: new ort.Tensor('float32', Float32Array.from([inf.noise_scale, inf.length_scale / vitesse, inf.noise_w]), [3]),
   };
+  if ((cfg.num_speakers || 1) > 1) entrees.sid = new ort.Tensor('int64', BigInt64Array.from([BigInt(sid)]), [1]);
   const sortie = await session.run(entrees);
   return { samples: sortie.output.data, sampleRate: cfg.audio.sample_rate };
 }
