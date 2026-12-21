@@ -39,6 +39,11 @@ textarea{resize:vertical}
 .chips button{min-height:36px;padding:0 12px;font-size:14px;font-weight:600;border-width:1.5px;border-color:var(--line)}
 .go{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px}
 #status{font-size:14px;color:var(--mute)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px}
+.tabs button{border-width:1.5px;border-color:var(--line)}
+.tabs button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.left{text-align:left;max-width:none;margin:6px 0 0}
+h3{font-size:16px;margin:18px 0 0}
 .steps{display:flex;gap:6px;margin-top:12px}
 .steps i{flex:1;height:6px;border-radius:3px;background:var(--line)}
 .steps i.on{background:var(--acc)}
@@ -57,49 +62,58 @@ textarea{resize:vertical}
 <body>
 <header>
   <h1>Studio <b>histoires</b> courtes</h1>
-  <p>Une idée → un script en scènes → une vidéo verticale avec voix off, prête pour TikTok, Reels ou Shorts.</p>
+  <p>Ton texte ou une idée → une vidéo verticale avec voix off et sous-titres, prête pour TikTok, Reels ou Shorts.</p>
 </header>
 <main>
   <div>
     <section>
       <h2>Ton histoire</h2>
-      <label for="idea">Idée ou pitch</label>
-      <textarea id="idea" rows="3">Un gardien de phare reçoit chaque nuit un appel radio d'un bateau disparu depuis 40 ans.</textarea>
-      <div class="chips" id="chips"></div>
+      <div class="tabs" role="tablist" aria-label="Mode">
+        <button role="tab" id="tab-text" aria-controls="pane-text" aria-selected="true">J'ai déjà mon texte</button>
+        <button role="tab" id="tab-ai" aria-controls="pane-ai" aria-selected="false">Générer avec Claude</button>
+      </div>
+
+      <div id="pane-text" role="tabpanel" aria-labelledby="tab-text">
+        <p class="note left">Gratuit, sans clé API. Colle ton histoire telle quelle : le site la découpe en scènes d'une ou deux phrases, puis crée la voix et la vidéo. Pour choisir toi-même le découpage, laisse une ligne vide entre deux scènes.</p>
+        <label for="ttitle">Titre (facultatif)</label>
+        <input id="ttitle" placeholder="Le dernier métro">
+        <label for="own">Ton texte</label>
+        <textarea id="own" rows="9" placeholder="Il est une heure du matin quand le dernier métro s'arrête entre deux stations. Les lumières s'éteignent. Personne ne bouge. Puis quelqu'un frappe à la vitre… de l'extérieur."></textarea>
+        <p class="note left" id="split-info"></p>
+      </div>
+
+      <div id="pane-ai" role="tabpanel" aria-labelledby="tab-ai" hidden>
+        <p class="note left">Claude écrit le script et dessine les illustrations avec ta clé API Anthropic (payant, sur ton compte Anthropic). Crée-la sur <a href="https://console.anthropic.com/settings/keys">console.anthropic.com</a>. Elle reste dans ce navigateur et n'est envoyée qu'à Anthropic.</p>
+        <label for="idea">Idée ou pitch</label>
+        <textarea id="idea" rows="3">Un gardien de phare reçoit chaque nuit un appel radio d'un bateau disparu depuis 40 ans.</textarea>
+        <div class="chips" id="chips"></div>
+        <div class="row">
+          <div><label for="dur">Durée</label>
+            <select id="dur"><option value="30">30 s · 6 scènes</option><option value="45" selected>45 s · 8 scènes</option><option value="60">60 s · 10 scènes</option></select></div>
+          <div><label for="style">Style visuel</label>
+            <select id="style"><option>cinématique sombre</option><option>illustration anime</option><option>aquarelle douce</option><option>néon rétro</option><option>papier découpé</option></select></div>
+          <div><label for="apikey">Clé API Anthropic</label><input id="apikey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-..."></div>
+          <div><label for="model">Modèle</label>
+            <select id="model"><option value="claude-opus-5-5">Claude Opus 5.5 (meilleur)</option><option value="claude-sonnet-5-5">Claude Sonnet 5.5</option><option value="claude-haiku-5-5">Claude Haiku 5.5 (le moins cher)</option></select></div>
+          <div><label for="aiimg">Illustrations</label>
+            <select id="aiimg"><option value="1">Dessinées par Claude</option><option value="0">Simples (gratuites)</option></select></div>
+        </div>
+      </div>
+
+      <h3>Ambiance et voix</h3>
       <div class="row">
-        <div><label for="genre">Genre</label>
+        <div><label for="genre">Ambiance</label>
           <select id="genre"><option>Horreur</option><option>Mystère</option><option>Fantasy</option><option>Science-fiction</option><option>Drame</option><option>Comédie</option><option>Fait divers</option><option>Romance</option></select></div>
-        <div><label for="dur">Durée</label>
-          <select id="dur"><option value="30">30 s · 6 scènes</option><option value="45" selected>45 s · 8 scènes</option><option value="60">60 s · 10 scènes</option></select></div>
-        <div><label for="style">Style visuel</label>
-          <select id="style"><option>cinématique sombre</option><option>illustration anime</option><option>aquarelle douce</option><option>néon rétro</option><option>papier découpé</option></select></div>
         <div><label for="voice">Voix</label>
           <select id="voice"><option value="tom">Tom, homme</option><option value="siwis">Siwis, femme</option><option value="none">Aucune (musique seule)</option></select></div>
         <div><label for="speed">Débit</label>
           <select id="speed"><option value="0.9">Posé</option><option value="1" selected>Normal</option><option value="1.12">Rapide</option><option value="1.25">Très rapide</option></select></div>
       </div>
       <div class="go">
-        <button class="main" id="gen">Générer la vidéo</button>
+        <button class="main" id="gen">Créer la vidéo</button>
         <span id="status" aria-live="polite"></span>
       </div>
       <div class="steps" aria-hidden="true"><i id="st1"></i><i id="st2"></i><i id="st3"></i></div>
-    </section>
-
-    <section>
-      <h2>Réglages IA</h2>
-      <p class="note" style="text-align:left;margin:0">Le script et les illustrations sont écrits par Claude avec ta clé API Anthropic. Crée-la sur <a href="https://console.anthropic.com/settings/keys">console.anthropic.com</a>. Elle reste dans ce navigateur et n'est envoyée qu'à Anthropic.</p>
-      <div class="row">
-        <div><label for="apikey">Clé API Anthropic</label><input id="apikey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-..."></div>
-        <div><label for="model">Modèle</label>
-          <select id="model"><option value="claude-opus-5-5">Claude Opus 5.5 (meilleur)</option><option value="claude-sonnet-5-5">Claude Sonnet 5.5</option><option value="claude-haiku-5-5">Claude Haiku 5.5 (le moins cher)</option></select></div>
-        <div><label for="aiimg">Illustrations</label>
-          <select id="aiimg"><option value="1">Dessinées par Claude</option><option value="0">Simples (gratuites)</option></select></div>
-      </div>
-      <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">Écrire mon propre script, sans IA</summary>
-        <label for="own">Une ligne = une scène. La première ligne peut commencer par « Titre : ».</label>
-        <textarea id="own" rows="6" placeholder="Titre : Le dernier métro&#10;Il est 1 h du matin quand le dernier métro s'arrête entre deux stations.&#10;Les lumières s'éteignent. Quelqu'un frappe à la vitre."></textarea>
-        <div class="go"><button id="useown">Utiliser ce script</button></div>
-      </details>
     </section>
 
     <section>
@@ -268,6 +282,7 @@ async function exportVideo(){
   if(busy||!proj)return;stopAll();busy=true;$('exp').disabled=$('gen').disabled=$('play').disabled=true;$('dl').hidden=true;$('out').hidden=true;
   try{
     let withVoice=false;try{withVoice=await prepVoice()}catch(e){setStatus('Voix indisponible, export sans voix : '+(e.message||e))}
+    if(mode==='text')steps(2);
     const ac=new AudioContext();await ac.resume().catch(()=>{});const dest=ac.createMediaStreamDestination();
     const stream=cv.captureStream(30);const total=proj.scenes.reduce((a,_,i)=>a+sceneDur(i),0)+.8;
     const t0a=ac.currentTime+.1;const m=music(ac,dest,total,withVoice?.07:.16);const stopV=scheduleVoice(ac,dest,t0a);stream.addTrack(dest.stream.getAudioTracks()[0]);
@@ -290,7 +305,7 @@ const SDK='https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.23.0/+esm';
 const apiKey=()=>$('apikey').value.trim();
 let client=null,clientKey='';
 async function claudeClient(){
-  const k=apiKey();if(!k)throw new Error('ajoute ta clé API Anthropic dans « Réglages IA »');
+  const k=apiKey();if(!k)throw new Error('ajoute ta clé API Anthropic dans l\'onglet « Générer avec Claude »');
   if(!client||clientKey!==k){const {default:Anthropic}=await import(SDK);client=new Anthropic({apiKey:k,dangerouslyAllowBrowser:true});clientKey=k}
   return client;
 }
@@ -306,7 +321,7 @@ async function ask(prompt,{effort='medium',max=16000,schema=null}={}){
 }
 function apiError(e){
   const st=e&&e.status;
-  if(st===401)return 'clé API refusée : vérifie-la dans « Réglages IA ».';
+  if(st===401)return 'clé API refusée : vérifie-la dans l\'onglet « Générer avec Claude ».';
   if(st===429)return 'trop de demandes ou crédit épuisé sur ton compte Anthropic, réessaie dans un instant.';
   if(st===529||st===503)return 'les serveurs de Claude sont surchargés, réessaie dans un instant.';
   if(st===400&&/credit/i.test(e.message||''))return 'crédit insuffisant sur ton compte Anthropic.';
@@ -320,12 +335,6 @@ const SCRIPT_SCHEMA={type:'object',additionalProperties:false,required:['title',
 // ---------- generation ----------
 function setStatus(t){$('status').textContent=t}
 function steps(n){[1,2,3].forEach(i=>$('st'+i).classList.toggle('on',i<=n))}
-function localStory(idea,n){
-  const base=[`Personne ne m'a cru quand j'ai raconté ça.`,idea,`Au début, tout semblait parfaitement normal.`,`Puis un détail a commencé à me déranger.`,`Chaque jour, c'était un peu plus étrange.`,`J'ai décidé de chercher la vérité, seul.`,`Ce que j'ai trouvé m'a glacé le sang.`,`Tout était lié depuis le début.`,`J'aurais dû écouter les avertissements.`,`Et maintenant, c'est à ton tour de savoir.`];
-  const pals=[["#0b1530","#24345c","#f6d98b"],["#1a0f24","#4b2c50","#ff9b6a"],["#0d1f22","#2f5560","#bfe8ff"],["#231312","#5a2f2a","#ffc27a"]];
-  const sc=[base[0],base[1],...base.slice(2,n)].slice(0,n);sc[n-1]=base[9];
-  return{title:idea.split(/\s+/).slice(0,5).join(' '),caption:`${idea} #histoire #storytime #${$('genre').value.toLowerCase().replace(/\W/g,'')}`,scenes:sc.map((t,i)=>({narration:t,visual:'',palette:pals[i%4],dark:true}))};
-}
 async function genScript(){
   const n=SCENES_BY_DUR[$('dur').value],idea=$('idea').value.trim()||IDEAS[0];
   const prompt=`Tu es scénariste de vidéos TikTok de storytelling « faceless ». Écris une histoire courte en français.
@@ -356,11 +365,50 @@ Requirements: root element <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 
 let fails=[];
 async function pool(n,count,fn){let next=0,done=0;fails=[];await Promise.all(Array.from({length:n},async()=>{while(next<count){const i=next++;try{await fn(i)}catch(e){fails.push(apiError(e))}done++;setStatus(`Illustrations… ${done}/${count}`);drawList();if(i===0)still(0)}}))}
 
+// ---------- mode « J'ai déjà mon texte » ----------
+const wc=t=>t.split(/\s+/).filter(Boolean).length;
+function cutLong(sent){ // coupe une phrase très longue aux virgules, points-virgules ou deux-points
+  if(wc(sent)<=26)return[sent];
+  const bits=sent.split(/(?<=[,;:])\s+/),out=[];let cur='';
+  for(const b of bits){if(cur&&wc(cur)+wc(b)>20){out.push(cur);cur=b}else cur=cur?cur+' '+b:b}
+  if(cur)out.push(cur);
+  return out.flatMap(x=>{const w=x.split(/\s+/);if(w.length<=30)return[x];const r=[];for(let i=0;i<w.length;i+=20)r.push(w.slice(i,i+20).join(' '));return r});
+}
+function chunkText(par){
+  // fin de phrase : . ! ? … suivi d'une majuscule (un « … » suivi d'une minuscule ne coupe pas)
+  const sents=par.split(/(?<=[.!?…]["»”)\]]*)\s+(?=[A-ZÀ-ÖØ-Þ«"“(—–0-9-])/u).map(x=>x.trim()).filter(Boolean).flatMap(cutLong);
+  const out=[];let cur='';
+  for(const x of sents){if(!cur)cur=x;else if(wc(cur)<10&&wc(cur)+wc(x)<=24)cur+=' '+x;else{out.push(cur);cur=x}}
+  if(cur)out.push(cur);return out;
+}
+function splitText(t){
+  const pars=String(t).replace(/\r/g,'').split(/\n\s*\n/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);
+  if(pars.length>1)return pars.flatMap(x=>wc(x)>40?chunkText(x):[x]);
+  return pars.length?chunkText(pars[0]):[];
+}
+const PALS={dark:[["#0b1530","#24345c","#f6d98b"],["#1a0f24","#4b2c50","#ff9b6a"],["#0d1f22","#2f5560","#bfe8ff"],["#231312","#5a2f2a","#ffc27a"],["#10121c","#3b3f5c","#e8e1ff"]],
+  light:[["#2b5c8a","#f3b38f","#fff2b0"],["#4a2f6b","#f08fb0","#ffe3a3"],["#1d6b6b","#9fd8c8","#fffbe0"],["#6b3a2b","#f2c48d","#fff5d6"]]};
+function projFromText(){
+  const parts=splitText($('own').value).slice(0,40);if(!parts.length)return null;
+  const light=/Comédie|Romance|Fantasy/.test($('genre').value),pal=light?PALS.light:PALS.dark;
+  const title=$('ttitle').value.trim()||parts[0].split(/\s+/).slice(0,6).join(' ').replace(/[.,;:!?…«»"]+$/,'');
+  return{title,caption:`${title} #histoire #storytime #${$('genre').value.toLowerCase().normalize('NFD').replace(/[^a-z]/g,'')}`,scenes:parts.map((t,i)=>({narration:t,visual:'',palette:pal[i%pal.length],dark:!light}))};
+}
+function splitInfo(){const n=splitText($('own').value).length;$('split-info').textContent=n?`${n} scène${n>1?'s':''} · environ ${Math.round(wc($('own').value)/2.6)} s de narration`:''}
+async function fromText(){
+  if(busy)return;const p=projFromText();
+  if(!p){setStatus('Colle d\'abord ton texte dans la zone « Ton texte ».');$('own').focus();return}
+  stopAll();proj=p;vox=[];bmps=proj.scenes.map((x,i)=>fallbackArt(x,i));drawAll();still(0);save();steps(1);
+  await exportVideo();
+  if(lastBlob&&!$('out').hidden)steps(3);
+}
+
 async function generate(){
-  if(busy)return;stopAll();busy=true;$('gen').disabled=$('exp').disabled=$('play').disabled=true;$('out').hidden=true;$('dl').hidden=true;steps(1);
+  if(busy)return;
+  if(mode==='text')return fromText();
+  if(!apiKey()){setStatus('Ajoute ta clé API Anthropic, ou passe par l\'onglet « J\'ai déjà mon texte » (gratuit).');$('apikey').focus();return}stopAll();busy=true;$('gen').disabled=$('exp').disabled=$('play').disabled=true;$('out').hidden=true;$('dl').hidden=true;steps(1);
   try{
-    if(apiKey()){setStatus('Écriture du script par Claude…');proj=await genScript()}
-    else{proj=localStory($('idea').value.trim()||IDEAS[0],SCENES_BY_DUR[$('dur').value]);setStatus('Sans clé API : script modèle. Ajoute ta clé dans « Réglages IA » pour un vrai script.')}
+    setStatus('Écriture du script par Claude…');proj=await genScript();
     proj.scenes.forEach(s=>{if(s.palette.length<3)s.palette=["#101530","#3a3060","#ffd27a"]});
     bmps=proj.scenes.map((s,i)=>fallbackArt(s,i));drawAll();still(0);steps(2);
     if(apiKey()&&$('aiimg').value==='1'){setStatus('Illustrations… 0/'+proj.scenes.length);await pool(3,proj.scenes.length,genImage)}
@@ -382,34 +430,36 @@ $('chips').innerHTML=IDEAS.map((t,i)=>`<button data-k="${i}">${esc(t.split(' ').
 $('chips').addEventListener('click',e=>{const k=e.target.dataset.k;if(k==null)return;$('idea').value=IDEAS[k];$('idea').dispatchEvent(new Event('input',{bubbles:true}))});
 $('gen').onclick=generate;$('play').onclick=play;$('exp').onclick=exportVideo;
 $('dl').onclick=()=>{if(!lastBlob)return;const a=document.createElement('a');a.href=$('out').src;a.download=(proj.title||'histoire').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-').toLowerCase()+'.'+lastExt;document.body.appendChild(a);a.click();a.remove()};
-$('useown').onclick=()=>{
-  const lines=$('own').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!lines.length)return;
-  let title='Mon histoire';if(/^titre\s*:/i.test(lines[0]))title=lines.shift().replace(/^titre\s*:\s*/i,'')||title;if(!lines.length)return;
-  const pals=[["#0b1530","#24345c","#f6d98b"],["#1a0f24","#4b2c50","#ff9b6a"],["#0d1f22","#2f5560","#bfe8ff"],["#231312","#5a2f2a","#ffc27a"]];
-  stopAll();proj={title,caption:title+' #histoire #storytime',scenes:lines.slice(0,20).map((t,i)=>({narration:t,visual:'',palette:pals[i%4],dark:true}))};
-  bmps=proj.scenes.map((x,i)=>fallbackArt(x,i));drawAll();still(0);save();$('out').hidden=true;$('dl').hidden=true;
-  setStatus(apiKey()?'Script chargé. « Nouvelle image » fait dessiner une scène par Claude.':'Script chargé. Lance l\'aperçu ou exporte la vidéo.');
-};
 $('copy').onclick=async()=>{const t=`${proj.title}\n\n${proj.caption}\n\nScript :\n${proj.scenes.map((s,i)=>`${i+1}. ${s.narration}`).join('\n')}`;try{await navigator.clipboard.writeText(t);$('copied').textContent='Copié.'}catch(e){$('copied').textContent='Copie refusée par le navigateur.'}};
+
+// ---------- onglets ----------
+let mode='text';
+function setMode(m){mode=m==='ai'?'ai':'text';
+  $('tab-text').setAttribute('aria-selected',mode==='text');$('tab-ai').setAttribute('aria-selected',mode==='ai');
+  $('pane-text').hidden=mode!=='text';$('pane-ai').hidden=mode!=='ai';
+  $('gen').textContent=mode==='text'?'Créer la vidéo':'Générer la vidéo';
+  if(!busy)setStatus(mode==='text'?'Colle ton texte puis « Créer la vidéo ».':'Écris ton idée puis « Générer la vidéo ».');
+  save()}
+$('tab-text').onclick=()=>setMode('text');$('tab-ai').onclick=()=>setMode('ai');
+$('own').addEventListener('input',splitInfo);
 
 // ---------- persistence ----------
 const KEY='studio-histoires.v1';
-const state=()=>({proj,form:{idea:$('idea').value,genre:$('genre').value,dur:$('dur').value,style:$('style').value,voice:$('voice').value,speed:$('speed').value,model:$('model').value,aiimg:$('aiimg').value}});
+const state=()=>({proj,form:{idea:$('idea').value,genre:$('genre').value,dur:$('dur').value,style:$('style').value,voice:$('voice').value,speed:$('speed').value,model:$('model').value,aiimg:$('aiimg').value,ttitle:$('ttitle').value,own:$('own').value},mode});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state()))}catch(e){}}
-['idea','genre','dur','style','voice','speed','model','aiimg'].forEach(id=>$(id).addEventListener('change',save));
+['idea','genre','dur','style','voice','speed','model','aiimg','ttitle','own'].forEach(id=>$(id).addEventListener('change',save));
 $('apikey').addEventListener('change',()=>{try{localStorage.setItem(KEY+'.cle',apiKey())}catch(e){}if(proj)drawList()});
 try{$('apikey').value=localStorage.getItem(KEY+'.cle')||''}catch(e){}
 async function start(d){
   let s=d&&d.proj?d:null;if(!s){try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}
   if(s&&s.form)for(const k in s.form)if($(k)&&s.form[k]!=null){$(k).value=s.form[k];if(!$(k).value)$(k).selectedIndex=0}
   proj=s&&s.proj&&s.proj.scenes?.length?s.proj:JSON.parse(JSON.stringify(SAMPLE));
+  setMode(s&&s.mode?s.mode:(apiKey()?'ai':'text'));splitInfo();
   bmps=proj.scenes.map((x,i)=>fallbackArt(x,i));drawAll();
   try{await document.fonts.load('70px Anton')}catch(e){}still(0);
   await Promise.all(proj.scenes.map((x,i)=>x.svg?buildBmp(i):0));drawList();still(0);
 }
 start(null);
-
-setStatus('Exemple chargé. Écris ton idée puis « Générer la vidéo ».');
 }
 </script>
 </body>
