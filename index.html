@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio histoires TikTok</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff1f4,#170d22);--panel:light-dark(#ffffff,#22142f);--line:light-dark(#f1cfd8,#3a2850);--ink:light-dark(#1b1026,#f6eefb);--mute:light-dark(#6b5672,#b9a6c6);--acc:#ff2d55;--sup:light-dark(#0f8f88,#2ee6d6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+a{color:var(--acc)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;max-width:1240px;margin:0 auto;padding:20px 16px 6px}
+h1{font:400 40px/1.05 Anton,Impact,sans-serif;margin:0;letter-spacing:.01em}
+h1 b{color:var(--acc);font-weight:400}
+header p{margin:0;color:var(--mute)}
+main{max-width:1240px;margin:0 auto;padding:12px 16px 48px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,430px);gap:28px;align-items:start}
+.stage{position:sticky;top:12px;display:grid;gap:12px;justify-items:center}
+.phone{width:min(100%,400px,calc((100vh - 170px)*.5625));aspect-ratio:9/16;border:9px solid #07030b;border-radius:34px;overflow:hidden;background:#000;box-shadow:0 30px 60px -20px rgba(40,0,30,.55);position:relative}
+.phone canvas,.phone video{width:100%;height:100%;display:block;object-fit:cover}
+.phone video{position:absolute;inset:0;background:#000}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+button,select,textarea,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:transparent;font-weight:700;cursor:pointer}
+button.main{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--sup);outline-offset:2px}
+.note{font-size:13px;color:var(--mute);text-align:center;max-width:400px;margin:0}
+section{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:18px}
+h2{font:400 26px/1.1 Anton,Impact,sans-serif;margin:0 0 12px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+textarea,select,input{width:100%;font-size:16px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px}
+textarea{resize:vertical}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chips button{min-height:36px;padding:0 12px;font-size:14px;font-weight:600;border-width:1.5px;border-color:var(--line)}
+.go{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px}
+#status{font-size:14px;color:var(--mute)}
+.steps{display:flex;gap:6px;margin-top:12px}
+.steps i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--acc)}
+.scenes{display:grid;gap:12px}
+.sc{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:start;padding:10px;border-radius:14px;border:1.5px solid var(--line)}
+.sc.cur{border-color:var(--acc)}
+.sc img,.sc canvas{width:72px;aspect-ratio:9/16;border-radius:8px;object-fit:cover;background:#000;display:block}
+.sc textarea{padding:8px 10px;font-size:15px}
+.sc .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:13px;color:var(--mute)}
+.sc .meta button{min-height:34px;padding:0 12px;font-size:13px;border-width:1.5px}
+.cap{white-space:pre-wrap;font-size:15px;background:var(--bg);border-radius:12px;padding:12px;margin:0}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.stage{position:static;order:-1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Studio <b>histoires</b> courtes</h1>
+  <p>Une idée → un script en scènes → une vidéo verticale avec voix off, prête pour TikTok, Reels ou Shorts.</p>
+</header>
+<main>
+  <div>
+    <section>
+      <h2>Ton histoire</h2>
+      <label for="idea">Idée ou pitch</label>
+      <textarea id="idea" rows="3">Un gardien de phare reçoit chaque nuit un appel radio d'un bateau disparu depuis 40 ans.</textarea>
+      <div class="chips" id="chips"></div>
+      <div class="row">
+        <div><label for="genre">Genre</label>
+          <select id="genre"><option>Horreur</option><option>Mystère</option><option>Fantasy</option><option>Science-fiction</option><option>Drame</option><option>Comédie</option><option>Fait divers</option><option>Romance</option></select></div>
+        <div><label for="dur">Durée</label>
+          <select id="dur"><option value="30">30 s · 6 scènes</option><option value="45" selected>45 s · 8 scènes</option><option value="60">60 s · 10 scènes</option></select></div>
+        <div><label for="style">Style visuel</label>
+          <select id="style"><option>cinématique sombre</option><option>illustration anime</option><option>aquarelle douce</option><option>néon rétro</option><option>papier découpé</option></select></div>
+        <div><label for="voice">Voix</label>
+          <select id="voice"><option value="tom">Tom, homme</option><option value="siwis">Siwis, femme</option><option value="none">Aucune (musique seule)</option></select></div>
+        <div><label for="speed">Débit</label>
+          <select id="speed"><option value="0.9">Posé</option><option value="1" selected>Normal</option><option value="1.12">Rapide</option><option value="1.25">Très rapide</option></select></div>
+      </div>
+      <div class="go">
+        <button class="main" id="gen">Générer la vidéo</button>
+        <span id="status" aria-live="polite"></span>
+      </div>
+      <div class="steps" aria-hidden="true"><i id="st1"></i><i id="st2"></i><i id="st3"></i></div>
+    </section>
+
+    <section>
+      <h2>Réglages IA</h2>
+      <p class="note" style="text-align:left;margin:0">Le script et les illustrations sont écrits par Claude avec ta clé API Anthropic. Crée-la sur <a href="https://console.anthropic.com/settings/keys">console.anthropic.com</a>. Elle reste dans ce navigateur et n'est envoyée qu'à Anthropic.</p>
+      <div class="row">
+        <div><label for="apikey">Clé API Anthropic</label><input id="apikey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-..."></div>
+        <div><label for="model">Modèle</label>
+          <select id="model"><option value="claude-opus-5-5">Claude Opus 5.5 (meilleur)</option><option value="claude-sonnet-5-5">Claude Sonnet 5.5</option><option value="claude-haiku-5-5">Claude Haiku 5.5 (le moins cher)</option></select></div>
+        <div><label for="aiimg">Illustrations</label>
+          <select id="aiimg"><option value="1">Dessinées par Claude</option><option value="0">Simples (gratuites)</option></select></div>
+      </div>
+      <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">Écrire mon propre script, sans IA</summary>
+        <label for="own">Une ligne = une scène. La première ligne peut commencer par « Titre : ».</label>
+        <textarea id="own" rows="6" placeholder="Titre : Le dernier métro&#10;Il est 1 h du matin quand le dernier métro s'arrête entre deux stations.&#10;Les lumières s'éteignent. Quelqu'un frappe à la vitre."></textarea>
+        <div class="go"><button id="useown">Utiliser ce script</button></div>
+      </details>
+    </section>
+
+    <section>
+      <h2 id="ptitle">Scènes</h2>
+      <p class="note" style="text-align:left;margin:0 0 12px">Modifie une narration : l'aperçu se met à jour. « Nouvelle image » redessine une scène.</p>
+      <div class="scenes" id="scenes"></div>
+    </section>
+
+    <section>
+      <h2>Description à publier</h2>
+      <p class="cap" id="caption"></p>
+      <div class="go"><button id="copy">Copier la description et le script</button><span id="copied" style="font-size:14px;color:var(--mute)"></span></div>
+    </section>
+  </div>
+
+  <div class="stage">
+    <div class="phone"><canvas id="cv" width="720" height="1280" aria-label="Aperçu de la vidéo"></canvas><video id="out" controls playsinline hidden></video></div>
+    <div class="ctrl">
+      <button class="main" id="play">▶ Lire</button>
+      <button id="exp">Exporter la vidéo</button>
+      <button id="dl" hidden>Télécharger</button>
+    </div>
+    <p class="note" id="enote">L'export enregistre en temps réel l'image, les sous-titres, la voix et la musique. Les voix sont calculées dans ton navigateur : le premier usage télécharge environ 90 Mo, ensuite elles restent en cache.</p>
+    <p class="note">Voix : Piper — « siwis » (CC-BY 4.0, Univ. d'Édimbourg), « tom » (AGPLv3, <a href="https://git.bksp.space/Tjiho/French-tts-model-piper">Tjiho</a>).</p>
+  </div>
+</main>
+
+<script>
+{
+const W=720,H=1280;
+const $=id=>document.getElementById(id);
+const cv=$('cv'),cx=cv.getContext('2d');
+const IDEAS=["Un gardien de phare reçoit chaque nuit un appel radio d'un bateau disparu depuis 40 ans.","Une fille trouve dans le grenier un journal intime daté de demain.","Le dernier humain sur Mars reçoit un message : « Ouvre la porte ».","Un boulanger découvre que ses croissants exaucent un vœu, mais un seul par client."];
+const SCENES_BY_DUR={30:6,45:8,60:10};
+
+const SAMPLE={title:"Le phare qui répondait",caption:"Il répond à la radio… mais le bateau a coulé en 1984. 🌊 #histoire #horreur #storytime #mystere",scenes:[
+{narration:"Chaque nuit à 3 h 12, la radio du phare se met à grésiller.",visual:"lighthouse on a cliff at night, stormy sea",palette:["#0b1530","#24345c","#f6d98b"],dark:true},
+{narration:"Une voix demande de l'aide. Elle donne le nom d'un bateau : l'Albatros.",visual:"old radio glowing in a dark room",palette:["#120d1c","#3a2440","#ff9b54"],dark:true},
+{narration:"Le gardien vérifie les archives. L'Albatros a coulé ici même, en 1984.",visual:"dusty archives under a lamp",palette:["#1d150f","#4a3524","#ffd37a"],dark:true},
+{narration:"La nuit suivante, il répond enfin : « Où êtes-vous ? »",visual:"man holding a radio microphone, window with storm",palette:["#0a1324","#1f3b57","#9fd3ff"],dark:true},
+{narration:"La voix murmure : « Juste derrière vous. Vous avez oublié d'allumer la lumière. »",visual:"shadow on the stairs of the lighthouse",palette:["#05070f","#18203a","#c7e1ff"],dark:true},
+{narration:"Le lendemain, le phare était éteint. Et le gardien, introuvable.",visual:"dark lighthouse at dawn, empty sea",palette:["#2a2f4a","#9a8aa6","#ffcf9e"],dark:false}]};
+
+let proj=null,bmps=[],busy=false,player=null,lastBlob=null,lastExt='webm';
+
+// ---------- art ----------
+function rng(seed){let s=seed>>>0||1;return()=>((s=Math.imul(s^s>>>15,1|s)+0x6D2B79F5|0,((s^s>>>7)>>>0)%100000)/100000)}
+function hash(str){let h=2166136261;for(const c of str)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
+function shade(hex,f){let n=parseInt((hex||'#444').replace('#','').padEnd(6,'0').slice(0,6),16),r=n>>16,g=n>>8&255,b=n&255;const m=f<0?0:255,a=Math.abs(f);r=Math.round(r+(m-r)*a);g=Math.round(g+(m-g)*a);b=Math.round(b+(m-b)*a);return`rgb(${r},${g},${b})`}
+function fallbackArt(sc,i){
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  const p=(sc.palette&&sc.palette.length>=3)?sc.palette:["#101530","#3a3060","#ffd27a"];const R=rng(hash(sc.narration+i));
+  let gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,p[0]);gr.addColorStop(.7,p[1]);gr.addColorStop(1,shade(p[1],-.5));g.fillStyle=gr;g.fillRect(0,0,W,H);
+  if(sc.dark!==false){for(let k=0;k<140;k++){g.fillStyle=`rgba(255,255,255,${R()*.8})`;g.fillRect(R()*W,R()*H*.6,R()*2.4,R()*2.4)}}
+  const ox=120+R()*480,oy=240+R()*280,or=60+R()*70;
+  let gl=g.createRadialGradient(ox,oy,or*.2,ox,oy,or*4);gl.addColorStop(0,p[2]);gl.addColorStop(.25,shade(p[2],-.2)+'');gl.addColorStop(1,'rgba(0,0,0,0)');g.globalAlpha=.55;g.fillStyle=gl;g.fillRect(0,0,W,H);g.globalAlpha=1;
+  g.fillStyle=p[2];g.beginPath();g.arc(ox,oy,or,0,7);g.fill();
+  for(let L=0;L<4;L++){
+    const base=H*(.52+L*.11),amp=60+R()*110-L*12;g.fillStyle=shade(p[1],-.35-L*.17);g.beginPath();g.moveTo(0,H);
+    let y=base;for(let x=0;x<=W;x+=24){y=base-amp*(.5+.5*Math.sin(x/(90+L*40)+R()*6))*(.6+R()*.4);g.lineTo(x,y)}
+    g.lineTo(W,H);g.fill();
+    if(L>=2){for(let k=0;k<5+R()*6;k++){const tx=R()*W,ty=base-amp*.4,th=60+R()*140;g.beginPath();g.moveTo(tx,ty-th);g.lineTo(tx-th*.22,ty+10);g.lineTo(tx+th*.22,ty+10);g.fill()}}
+    g.fillStyle=`rgba(255,255,255,${.04+L*.015})`;g.fillRect(0,base-30,W,50);
+  }
+  if(i%3===0){const lx=W*(.25+R()*.5),ly=H*.62;g.fillStyle=shade(p[0],-.6);g.fillRect(lx-16,ly-260,32,260);g.fillRect(lx-26,ly-280,52,26);g.fillStyle=p[2];g.fillRect(lx-12,ly-254,24,18)}
+  return c;
+}
+function cleanSvg(t){
+  const m=String(t||'').match(/<svg[\s\S]*<\/svg>/i);if(!m)return null;let s=m[0];
+  s=s.replace(/<script[\s\S]*?<\/script>/gi,'').replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi,'').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*')/gi,'').replace(/(xlink:)?href\s*=\s*("https?:[^"]*"|'https?:[^']*')/gi,'').replace(/@import[^;]*;/gi,'');
+  if(!/xmlns=/.test(s))s=s.replace(/<svg/i,'<svg xmlns="http://www.w3.org/2000/svg"');
+  s=s.replace(/<svg([^>]*)>/i,(a,attrs)=>'<svg'+attrs.replace(/\s(width|height)\s*=\s*("[^"]*"|'[^']*')/gi,'')+' width="720" height="1280" preserveAspectRatio="xMidYMid slice">');
+  return s;
+}
+async function svgArt(svg){
+  const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,W,H);g.drawImage(img,0,0,W,H);g.getImageData(0,0,1,1);return c;
+}
+async function buildBmp(i){
+  const sc=proj.scenes[i];
+  if(sc.svg){try{bmps[i]=await svgArt(sc.svg);return}catch(e){sc.svg=null}}
+  bmps[i]=fallbackArt(sc,i);
+}
+
+// ---------- timing ----------
+const words=s=>String(s).trim().split(/\s+/).filter(Boolean).reduce((o,w)=>{if(o.length&&/^[:;!?»…]+$/.test(w))o[o.length-1]+=' '+w;else o.push(w);return o},[]);
+const durOf=sc=>Math.max(3,words(sc.narration).length*.4+.9);
+let vox=[]; // per scene {key,samples,sr,dur}
+const vkey=i=>$('voice').value+'|'+$('speed').value+'|'+proj.scenes[i].narration;
+const hasVox=i=>vox[i]&&vox[i].key===vkey(i);
+const sceneDur=i=>hasVox(i)?vox[i].dur+.45:durOf(proj.scenes[i]);
+const speakFrac=i=>hasVox(i)?vox[i].dur:sceneDur(i)-.4;
+function wordAt(sc,frac){const w=words(sc.narration);const tot=w.reduce((a,x)=>a+x.length+1,0);let acc=0,k=frac*tot;for(let i=0;i<w.length;i++){acc+=w[i].length+1;if(acc>=k)return i}return w.length-1}
+
+// ---------- render ----------
+function wrap(ws,max){const lines=[];let cur=[];for(const w of ws){const t=[...cur,w].join(' ');if(cx.measureText(t).width>max&&cur.length){lines.push(cur);cur=[w]}else cur.push(w)}if(cur.length)lines.push(cur);return lines}
+function render(si,local,dur,wi,showTitle){
+  const n=proj.scenes.length,sc=proj.scenes[si],b=bmps[si];
+  cx.fillStyle='#000';cx.fillRect(0,0,W,H);
+  const drawScene=(bm,idx,t,d,alpha)=>{if(!bm)return;const k=Math.min(1,t/d),z=1.04+.12*k,dir=idx%2?1:-1;cx.globalAlpha=alpha;cx.save();cx.translate(W/2+dir*30*k,H/2-20*k);cx.scale(z,z);cx.drawImage(bm,-W/2,-H/2,W,H);cx.restore();cx.globalAlpha=1};
+  drawScene(b,si,local,dur,1);
+  if(local<.45&&si>0)drawScene(bmps[si-1],si-1,sceneDur(si-1),sceneDur(si-1),1-local/.45);
+  let v=cx.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*.75);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.6)');cx.fillStyle=v;cx.fillRect(0,0,W,H);
+  // progress
+  const gap=6,sw=(W-48-gap*(n-1))/n;for(let i=0;i<n;i++){cx.fillStyle='rgba(255,255,255,.35)';cx.fillRect(24+i*(sw+gap),28,sw,6);const f=i<si?1:i>si?0:Math.min(1,local/dur);cx.fillStyle='#fff';cx.fillRect(24+i*(sw+gap),28,sw*f,6)}
+  // title
+  if(showTitle){cx.font='44px Anton, Impact, sans-serif';const t=proj.title.toUpperCase(),lines=wrap(words(t),560);let y=120;for(const l of lines){const s=l.join(' '),tw=cx.measureText(s).width;cx.fillStyle='#ff2d55';cx.fillRect(W/2-tw/2-18,y-8,tw+36,62);cx.fillStyle='#fff';cx.textAlign='center';cx.textBaseline='top';cx.fillText(s,W/2,y);y+=66}}
+  // captions: chunk of 3 words containing wi
+  const w=words(sc.narration);if(!w.length)return;const c0=Math.floor(wi/3)*3,chunk=w.slice(c0,c0+3);
+  cx.font='70px Anton, Impact, sans-serif';cx.textAlign='left';cx.textBaseline='middle';cx.lineJoin='round';
+  const lines=wrap(chunk.map(x=>x.toUpperCase()),600);let y=H*.66-(lines.length-1)*42;let idx=c0;
+  for(const l of lines){const full=l.join(' ');let x=W/2-(cx.measureText(full).width+l.length*4)/2;
+    for(const wd of l){const on=idx===wi;cx.save();if(on){const s=1.08;cx.translate(x+cx.measureText(wd).width/2,y);cx.scale(s,s);cx.translate(-(x+cx.measureText(wd).width/2),-y)}
+      cx.lineWidth=14;cx.strokeStyle='#000';cx.strokeText(wd,x,y);cx.fillStyle=on?'#ffe14d':'#fff';cx.fillText(wd,x,y);cx.restore();x+=cx.measureText(wd).width+22;idx++}
+    y+=84}
+}
+function still(si=0){if(!proj||!bmps[si])return;render(si,0,sceneDur(si),0,si===0)}
+
+// ---------- music ----------
+const CHORDS={minor:[[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7],[164.8,207.7,246.9]],major:[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]]};
+function music(ac,out,len,level=.16){
+  const genre=$('genre').value,mode=/Comédie|Romance|Fantasy/.test(genre)?'major':'minor';
+  const master=ac.createGain();master.gain.value=0;master.connect(out);const t0=ac.currentTime;master.gain.linearRampToValueAtTime(level,t0+2);
+  const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1100;lp.connect(master);
+  const prog=CHORDS[mode],nodes=[];
+  for(let k=0;k*4<len+4;k++){const ch=prog[k%4],st=t0+k*4;
+    for(const f of [ch[0]/2,...ch]){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;o.detune.value=(Math.random()-.5)*12;g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.06,st+1.2);g.gain.linearRampToValueAtTime(0,st+4.6);o.connect(g).connect(lp);o.start(st);o.stop(st+4.7);nodes.push(o)}
+    for(let j=0;j<8;j++){const o=ac.createOscillator(),g=ac.createGain(),s=st+j*.5;o.type='sine';o.frequency.value=ch[j%3]*2;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.035,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.45);o.connect(g).connect(master);o.start(s);o.stop(s+.5);nodes.push(o)}}
+  return{stop(){master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(0,ac.currentTime,.3);setTimeout(()=>nodes.forEach(o=>{try{o.stop()}catch(e){}}),1200)},master};
+}
+
+// ---------- playback ----------
+function stopAll(){if(player){player.stop();player=null}$('play').textContent='▶ Lire';markCur(-1)}
+function markCur(i){document.querySelectorAll('.sc').forEach((e,k)=>e.classList.toggle('cur',k===i))}
+function scheduleVoice(ac,out,at){const srcs=[];let off=0;proj.scenes.forEach((sc,i)=>{if(hasVox(i)){const v=vox[i],b=ac.createBuffer(1,v.samples.length,v.sr);b.copyToChannel(v.samples,0);const s=ac.createBufferSource();s.buffer=b;const g=ac.createGain();g.gain.value=1.15;s.connect(g).connect(out);s.start(at+off+.12);srcs.push(s)}off+=sceneDur(i)});return()=>srcs.forEach(s=>{try{s.stop()}catch(e){}})}
+function runTimeline(onDone,clock){ // drives frames from a clock in seconds
+  const d=proj.scenes.map((_,i)=>sceneDur(i)),total=d.reduce((a,b)=>a+b,0)+.8;const p0=performance.now();clock=clock||(()=>(performance.now()-p0)/1000);let raf,last=-1;
+  const tick=()=>{const t=clock();if(t>=total){onDone&&onDone();return}
+    let si=0,acc=0;while(si<d.length-1&&t>=acc+d[si]){acc+=d[si];si++}const local=Math.min(t-acc,d[si]);
+    if(si!==last){markCur(si);last=si}render(si,local,d[si],wordAt(proj.scenes[si],Math.min(1,Math.max(0,local-.12)/speakFrac(si))),si===0&&t<2.6);raf=requestAnimationFrame(tick)};
+  raf=requestAnimationFrame(tick);return{total,stop(){cancelAnimationFrame(raf)}};
+}
+async function prepVoice(){
+  const v=$('voice').value;if(v==='none')return false;
+  const V=await import('./voix/voix.js');
+  if(!V.prete(v)){setStatus('Chargement de la voix… 0 %');await V.charger(v,f=>setStatus(`Chargement de la voix… ${Math.round(f*100)} %`))}
+  const n=proj.scenes.length;for(let i=0;i<n;i++){if(hasVox(i))continue;setStatus(`Voix… scène ${i+1}/${n}`);const key=vkey(i);const o=await V.parler(proj.scenes[i].narration,{voix:v,vitesse:+$('speed').value});vox[i]={key,samples:o.samples,sr:o.sampleRate,dur:o.samples.length/o.sampleRate};await new Promise(r=>setTimeout(r,0))}
+  drawList();setStatus('Voix prête.');return true;
+}
+async function play(){
+  if(player){stopAll();still(0);return}
+  $('out').hidden=true;
+  const ac=new AudioContext();await ac.resume().catch(()=>{});
+  {
+    busy=true;$('play').disabled=$('exp').disabled=$('gen').disabled=true;let ok=false;
+    try{ok=await prepVoice()}catch(e){setStatus('Voix indisponible : '+(e.message||e))}
+    busy=false;$('play').disabled=$('exp').disabled=$('gen').disabled=false;
+    const total=proj.scenes.reduce((a,_,i)=>a+sceneDur(i),0)+1;const t0=ac.currentTime+.15;
+    const m=music(ac,ac.destination,total,ok?.07:.16);const stopV=scheduleVoice(ac,ac.destination,t0);let done=false,tl=null;
+    const fin=()=>{if(done)return;done=true;tl&&tl.stop();stopV();m.stop();setTimeout(()=>ac.close(),1500);player=null;$('play').textContent='▶ Lire';markCur(-1)};
+    player={stop:fin};$('play').textContent='■ Arrêter';tl=runTimeline(fin,()=>Math.max(0,ac.currentTime-t0));return;
+  }
+}
+
+async function exportVideo(){
+  if(busy||!proj)return;stopAll();busy=true;$('exp').disabled=$('gen').disabled=$('play').disabled=true;$('dl').hidden=true;$('out').hidden=true;
+  try{
+    let withVoice=false;try{withVoice=await prepVoice()}catch(e){setStatus('Voix indisponible, export sans voix : '+(e.message||e))}
+    const ac=new AudioContext();await ac.resume().catch(()=>{});const dest=ac.createMediaStreamDestination();
+    const stream=cv.captureStream(30);const total=proj.scenes.reduce((a,_,i)=>a+sceneDur(i),0)+.8;
+    const t0a=ac.currentTime+.1;const m=music(ac,dest,total,withVoice?.07:.16);const stopV=scheduleVoice(ac,dest,t0a);stream.addTrack(dest.stream.getAudioTracks()[0]);
+    const types=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'];const mime=types.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
+    lastExt=mime.includes('mp4')?'mp4':'webm';
+    const rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:6e6}:{});const chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+    const stopped=new Promise(r=>rec.onstop=r);rec.start(500);
+    const t0=performance.now();const iv=setInterval(()=>setStatus(`Enregistrement… ${Math.min(100,Math.round((performance.now()-t0)/10/total))} %`),400);
+    await new Promise(r=>{player=runTimeline(r,()=>Math.max(0,ac.currentTime-t0a))});player=null;
+    clearInterval(iv);rec.stop();m.stop();stopV();await stopped;stream.getTracks().forEach(t=>t.stop());setTimeout(()=>ac.close(),1500);markCur(-1);
+    lastBlob=new Blob(chunks,{type:mime||'video/webm'});
+    const v=$('out');v.src=URL.createObjectURL(lastBlob);v.hidden=false;
+    $('dl').hidden=false;setStatus(`Vidéo prête (${lastExt.toUpperCase()}, ${(lastBlob.size/1e6).toFixed(1)} Mo${withVoice?', avec voix':', sans voix'}).`);
+  }catch(e){setStatus("L'export a échoué dans ce navigateur : "+(e.message||e))}
+  busy=false;$('exp').disabled=$('gen').disabled=$('play').disabled=false;
+}
+
+// ---------- Claude (API Anthropic, clé de l'utilisateur) ----------
+const SDK='https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.23.0/+esm';
+const apiKey=()=>$('apikey').value.trim();
+let client=null,clientKey='';
+async function claudeClient(){
+  const k=apiKey();if(!k)throw new Error('ajoute ta clé API Anthropic dans « Réglages IA »');
+  if(!client||clientKey!==k){const {default:Anthropic}=await import(SDK);client=new Anthropic({apiKey:k,dangerouslyAllowBrowser:true});clientKey=k}
+  return client;
+}
+async function ask(prompt,{effort='medium',max=16000,schema=null}={}){
+  const c=await claudeClient(),model=$('model').value;
+  const req={model,max_tokens:max,messages:[{role:'user',content:prompt}],output_config:{effort}};
+  if(schema)req.output_config.format={type:'json_schema',schema};
+  // Repli automatique côté serveur si le modèle décline (sauf Haiku, qui ne le propose pas).
+  const r=model.includes('haiku')?await c.messages.create(req):await c.beta.messages.create({...req,betas:['server-side-fallback-2026-07-01'],fallbacks:'default'});
+  if(r.stop_reason==='refusal')throw new Error('Claude a refusé cette demande, essaie une autre idée');
+  if(r.stop_reason==='max_tokens')throw new Error('réponse trop longue, réessaie');
+  return r.content.filter(b=>b.type==='text').map(b=>b.text).join('');
+}
+function apiError(e){
+  const st=e&&e.status;
+  if(st===401)return 'clé API refusée : vérifie-la dans « Réglages IA ».';
+  if(st===429)return 'trop de demandes ou crédit épuisé sur ton compte Anthropic, réessaie dans un instant.';
+  if(st===529||st===503)return 'les serveurs de Claude sont surchargés, réessaie dans un instant.';
+  if(st===400&&/credit/i.test(e.message||''))return 'crédit insuffisant sur ton compte Anthropic.';
+  return (e&&e.message)||String(e);
+}
+const SCRIPT_SCHEMA={type:'object',additionalProperties:false,required:['title','caption','scenes'],properties:{
+  title:{type:'string'},caption:{type:'string'},
+  scenes:{type:'array',items:{type:'object',additionalProperties:false,required:['narration','visual','palette','dark'],properties:{
+    narration:{type:'string'},visual:{type:'string'},palette:{type:'array',items:{type:'string'}},dark:{type:'boolean'}}}}}};
+
+// ---------- generation ----------
+function setStatus(t){$('status').textContent=t}
+function steps(n){[1,2,3].forEach(i=>$('st'+i).classList.toggle('on',i<=n))}
+function localStory(idea,n){
+  const base=[`Personne ne m'a cru quand j'ai raconté ça.`,idea,`Au début, tout semblait parfaitement normal.`,`Puis un détail a commencé à me déranger.`,`Chaque jour, c'était un peu plus étrange.`,`J'ai décidé de chercher la vérité, seul.`,`Ce que j'ai trouvé m'a glacé le sang.`,`Tout était lié depuis le début.`,`J'aurais dû écouter les avertissements.`,`Et maintenant, c'est à ton tour de savoir.`];
+  const pals=[["#0b1530","#24345c","#f6d98b"],["#1a0f24","#4b2c50","#ff9b6a"],["#0d1f22","#2f5560","#bfe8ff"],["#231312","#5a2f2a","#ffc27a"]];
+  const sc=[base[0],base[1],...base.slice(2,n)].slice(0,n);sc[n-1]=base[9];
+  return{title:idea.split(/\s+/).slice(0,5).join(' '),caption:`${idea} #histoire #storytime #${$('genre').value.toLowerCase().replace(/\W/g,'')}`,scenes:sc.map((t,i)=>({narration:t,visual:'',palette:pals[i%4],dark:true}))};
+}
+async function genScript(){
+  const n=SCENES_BY_DUR[$('dur').value],idea=$('idea').value.trim()||IDEAS[0];
+  const prompt=`Tu es scénariste de vidéos TikTok de storytelling « faceless ». Écris une histoire courte en français.
+Idée : ${idea}
+Genre : ${$('genre').value}
+Nombre de scènes : exactement ${n} (vidéo d'environ ${$('dur').value} secondes).
+Règles :
+- La scène 1 est un hook qui accroche dans les 2 premières secondes.
+- Chaque narration fait 10 à 18 mots, phrases simples faites pour être lues à voix haute, au présent ou au passé composé.
+- La tension monte ; la dernière scène livre une chute ou un twist mémorable.
+- "visual" : une phrase en anglais décrivant l'image verticale de la scène (sujet, décor, lumière, cadrage), sans texte à l'écran.
+- "palette" : 3 couleurs hex adaptées à la scène (haut du ciel/fond, bas du fond, lumière principale). "dark" : true si la scène est nocturne ou sombre.
+- "title" : titre accrocheur de 6 mots maximum. "caption" : description TikTok d'une phrase suivie de 4 hashtags.`;
+  const v=JSON.parse(await ask(prompt,{effort:'medium',schema:SCRIPT_SCHEMA}));
+  if(!v||!Array.isArray(v.scenes)||!v.scenes.length)throw new Error('script vide');
+  return{title:String(v.title||'Histoire'),caption:String(v.caption||''),scenes:v.scenes.slice(0,12).map(s=>({narration:String(s.narration||''),visual:String(s.visual||''),palette:Array.isArray(s.palette)?s.palette.map(String).filter(x=>/^#[0-9a-f]{3,8}$/i.test(x)):[],dark:s.dark!==false}))};
+}
+async function genImage(i){
+  const sc=proj.scenes[i];
+  const prompt=`Draw one vertical illustration as a single SVG for scene ${i+1} of a short TikTok story.
+Scene: ${sc.visual||sc.narration}
+Story mood: ${$('genre').value}. Art style: ${$('style').value}. Palette to use: ${sc.palette.join(', ')}.
+Requirements: root element <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1280">; paint the whole canvas (full background first); rich composition with depth: sky or background gradient, mid layers, a clear main subject as a recognisable silhouette or shape, light sources with radial gradient glow, atmosphere (fog, particles, rain or stars as fits). The area around y=780-960 is covered by subtitles, so keep the main subject above it. No text or letters, no <script>, no <foreignObject>, no <image>, no external references, no animation. Keep it under 9000 characters. Reply with the SVG code only.`;
+  const svg=cleanSvg(await ask(prompt,{effort:'low'}));
+  if(svg){sc.svg=svg}
+  await buildBmp(i);
+}
+let fails=[];
+async function pool(n,count,fn){let next=0,done=0;fails=[];await Promise.all(Array.from({length:n},async()=>{while(next<count){const i=next++;try{await fn(i)}catch(e){fails.push(apiError(e))}done++;setStatus(`Illustrations… ${done}/${count}`);drawList();if(i===0)still(0)}}))}
+
+async function generate(){
+  if(busy)return;stopAll();busy=true;$('gen').disabled=$('exp').disabled=$('play').disabled=true;$('out').hidden=true;$('dl').hidden=true;steps(1);
+  try{
+    if(apiKey()){setStatus('Écriture du script par Claude…');proj=await genScript()}
+    else{proj=localStory($('idea').value.trim()||IDEAS[0],SCENES_BY_DUR[$('dur').value]);setStatus('Sans clé API : script modèle. Ajoute ta clé dans « Réglages IA » pour un vrai script.')}
+    proj.scenes.forEach(s=>{if(s.palette.length<3)s.palette=["#101530","#3a3060","#ffd27a"]});
+    bmps=proj.scenes.map((s,i)=>fallbackArt(s,i));drawAll();still(0);steps(2);
+    if(apiKey()&&$('aiimg').value==='1'){setStatus('Illustrations… 0/'+proj.scenes.length);await pool(3,proj.scenes.length,genImage)}
+    steps(3);save();drawList();still(0);setStatus(fails.length?`Prêt, mais ${fails.length} illustration(s) non dessinée(s) : ${fails[0]}`:'Prêt. Lance l\'aperçu ou exporte la vidéo.');
+  }catch(e){steps(0);setStatus("La génération a échoué : "+apiError(e))}
+  busy=false;$('gen').disabled=$('exp').disabled=$('play').disabled=false;
+}
+
+// ---------- UI ----------
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function drawList(){
+  const box=$('scenes');box.innerHTML=proj.scenes.map((s,i)=>`<div class="sc"><canvas width="144" height="256" data-i="${i}"></canvas><div><textarea rows="2" id="nar${i}" data-i="${i}" aria-label="Narration scène ${i+1}">${esc(s.narration)}</textarea><div class="meta"><span>Scène ${i+1} · ${sceneDur(i).toFixed(1)} s${hasVox(i)?' · voix prête':''}${s.svg?' · image IA':''}</span>${apiKey()?`<button data-re="${i}">Nouvelle image</button>`:''}</div></div></div>`).join('');
+  box.querySelectorAll('canvas').forEach(c=>{const b=bmps[+c.dataset.i];if(b)c.getContext('2d').drawImage(b,0,0,144,256)});
+}
+function drawAll(){$('ptitle').textContent=proj.title;$('caption').textContent=proj.caption;drawList()}
+$('scenes').addEventListener('input',e=>{const i=e.target.dataset.i;if(i==null)return;proj.scenes[i].narration=e.target.value;save();if(!player)still(+i)});
+$('scenes').addEventListener('click',async e=>{const i=e.target.dataset.re;if(i==null||busy)return;e.target.disabled=true;e.target.textContent='Dessin…';try{await genImage(+i)}catch(err){setStatus("Image non générée : "+apiError(err))}save();drawList();still(+i)});
+$('chips').innerHTML=IDEAS.map((t,i)=>`<button data-k="${i}">${esc(t.split(' ').slice(0,4).join(' '))}…</button>`).join('');
+$('chips').addEventListener('click',e=>{const k=e.target.dataset.k;if(k==null)return;$('idea').value=IDEAS[k];$('idea').dispatchEvent(new Event('input',{bubbles:true}))});
+$('gen').onclick=generate;$('play').onclick=play;$('exp').onclick=exportVideo;
+$('dl').onclick=()=>{if(!lastBlob)return;const a=document.createElement('a');a.href=$('out').src;a.download=(proj.title||'histoire').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-').toLowerCase()+'.'+lastExt;document.body.appendChild(a);a.click();a.remove()};
+$('useown').onclick=()=>{
+  const lines=$('own').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!lines.length)return;
+  let title='Mon histoire';if(/^titre\s*:/i.test(lines[0]))title=lines.shift().replace(/^titre\s*:\s*/i,'')||title;if(!lines.length)return;
+  const pals=[["#0b1530","#24345c","#f6d98b"],["#1a0f24","#4b2c50","#ff9b6a"],["#0d1f22","#2f5560","#bfe8ff"],["#231312","#5a2f2a","#ffc27a"]];
+  stopAll();proj={title,caption:title+' #histoire #storytime',scenes:lines.slice(0,20).map((t,i)=>({narration:t,visual:'',palette:pals[i%4],dark:true}))};
+  bmps=proj.scenes.map((x,i)=>fallbackArt(x,i));drawAll();still(0);save();$('out').hidden=true;$('dl').hidden=true;
+  setStatus(apiKey()?'Script chargé. « Nouvelle image » fait dessiner une scène par Claude.':'Script chargé. Lance l\'aperçu ou exporte la vidéo.');
+};
+$('copy').onclick=async()=>{const t=`${proj.title}\n\n${proj.caption}\n\nScript :\n${proj.scenes.map((s,i)=>`${i+1}. ${s.narration}`).join('\n')}`;try{await navigator.clipboard.writeText(t);$('copied').textContent='Copié.'}catch(e){$('copied').textContent='Copie refusée par le navigateur.'}};
+
+// ---------- persistence ----------
+const KEY='studio-histoires.v1';
+const state=()=>({proj,form:{idea:$('idea').value,genre:$('genre').value,dur:$('dur').value,style:$('style').value,voice:$('voice').value,speed:$('speed').value,model:$('model').value,aiimg:$('aiimg').value}});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state()))}catch(e){}}
+['idea','genre','dur','style','voice','speed','model','aiimg'].forEach(id=>$(id).addEventListener('change',save));
+$('apikey').addEventListener('change',()=>{try{localStorage.setItem(KEY+'.cle',apiKey())}catch(e){}if(proj)drawList()});
+try{$('apikey').value=localStorage.getItem(KEY+'.cle')||''}catch(e){}
+async function start(d){
+  let s=d&&d.proj?d:null;if(!s){try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}
+  if(s&&s.form)for(const k in s.form)if($(k)&&s.form[k]!=null){$(k).value=s.form[k];if(!$(k).value)$(k).selectedIndex=0}
+  proj=s&&s.proj&&s.proj.scenes?.length?s.proj:JSON.parse(JSON.stringify(SAMPLE));
+  bmps=proj.scenes.map((x,i)=>fallbackArt(x,i));drawAll();
+  try{await document.fonts.load('70px Anton')}catch(e){}still(0);
+  await Promise.all(proj.scenes.map((x,i)=>x.svg?buildBmp(i):0));drawList();still(0);
+}
+start(null);
+
+setStatus('Exemple chargé. Écris ton idée puis « Générer la vidéo ».');
+}
+</script>
+</body>
+</html>
